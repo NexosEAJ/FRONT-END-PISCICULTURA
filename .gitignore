@@ -151,6 +151,15 @@ vite.config.ts.timestamp-*
 # Turbo Repo (https://turborepo.dev/)
 .turbo
 
+# IDEs e Sistema Operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Angular CLI 
+.angular/
+
 # Nx (https://nx.dev/)
 .nx/cache
 .nx/workspace-data
