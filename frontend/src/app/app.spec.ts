@@ -21,7 +21,9 @@ describe('App', () => {
 
   it('should show the existing toolbar name without registering an operator', async () => {
     const operatorService = TestBed.inject(OperadorService);
-    expect(await firstValueFrom(operatorService.listar())).toEqual([]);
+    expect(await firstValueFrom(operatorService.listar())).toEqual([
+      { id: 1, nome: 'Débora', ativo: true },
+    ]);
     expect(await firstValueFrom(operatorService.consultarSelecionado())).toBeNull();
 
     const fixture = TestBed.createComponent(App);

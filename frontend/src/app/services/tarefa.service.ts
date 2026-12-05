@@ -9,6 +9,7 @@ import {
   take,
   throwError,
 } from 'rxjs';
+import { mockData } from '../mock-data';
 import { EdicaoTarefaAvulsa, NovaTarefaAvulsa, TarefaAvulsa } from '../models/tarefa-avulsa.model';
 import { Usuario } from '../models/usuario.model';
 import { OperadorService } from './operador.service';
@@ -21,9 +22,25 @@ interface TarefaArmazenada {
 @Injectable({ providedIn: 'root' })
 export class TarefaService {
   private readonly operadorService = inject(OperadorService);
-  private readonly tarefas = new Map<number, TarefaArmazenada>();
+  private readonly tarefas = new Map<number, TarefaArmazenada>(
+    mockData.tarefasAvulsas.map((tarefa): [number, TarefaArmazenada] => {
+      const criador = mockData.operadores.find(
+        ({ nome }) => nome === tarefa.criadoPor,
+      );
+      if (!criador) {
+        throw new Error(
+          `O criador "${tarefa.criadoPor}" da tarefa mockada não está cadastrado.`,
+        );
+      }
+
+      return [
+        tarefa.id,
+        { tarefa: { ...tarefa }, criadorId: criador.id },
+      ];
+    }),
+  );
   private readonly alteracoesSubject = new BehaviorSubject(0);
-  private proximoId = 1;
+  private proximoId = Math.max(0, ...this.tarefas.keys()) + 1;
 
   readonly tarefasDoOperadorAtivo$: Observable<TarefaAvulsa[]> = combineLatest([
     this.operadorService.operadorAtivo$,

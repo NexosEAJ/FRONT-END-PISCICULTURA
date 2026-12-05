@@ -8,15 +8,19 @@ import {
   of,
   throwError,
 } from 'rxjs';
+import { mockData } from '../mock-data';
 import { NovoUsuario, Usuario } from '../models/usuario.model';
 
 @Injectable({ providedIn: 'root' })
 export class OperadorService {
-  private readonly operadoresSubject = new BehaviorSubject<Usuario[]>([]);
+  private readonly operadoresSubject = new BehaviorSubject<Usuario[]>(
+    mockData.operadores.map((operador) => ({ ...operador })),
+  );
   private readonly operadorAtivoIdSubject = new BehaviorSubject<number | null>(
     null,
   );
-  private proximoId = 1;
+  private proximoId =
+    Math.max(0, ...mockData.operadores.map(({ id }) => id)) + 1;
 
   readonly operadorAtivo$: Observable<Usuario | null> = combineLatest([
     this.operadoresSubject,

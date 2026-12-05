@@ -10,18 +10,23 @@ describe('OperadorService', () => {
     service = TestBed.inject(OperadorService);
   });
 
-  it('should register operators without pre-populating the list and select one', async () => {
-    expect(await firstValueFrom(service.listar())).toEqual([]);
+  it('should load the documented operator and select a newly registered operator', async () => {
+    expect(await firstValueFrom(service.listar())).toEqual([
+      { id: 1, nome: 'Débora', ativo: true },
+    ]);
     expect(await firstValueFrom(service.consultarSelecionado())).toBeNull();
 
     const operator = await firstValueFrom(
       service.cadastrar({ nome: ' Ana ' }),
     );
-    expect(operator).toEqual({ id: 1, nome: 'Ana', ativo: true });
+    expect(operator).toEqual({ id: 2, nome: 'Ana', ativo: true });
 
     await firstValueFrom(service.selecionar(operator.id));
 
-    expect(await firstValueFrom(service.listar())).toEqual([operator]);
+    expect(await firstValueFrom(service.listar())).toEqual([
+      { id: 1, nome: 'Débora', ativo: true },
+      operator,
+    ]);
     expect(await firstValueFrom(service.consultarSelecionado())).toEqual(
       operator,
     );

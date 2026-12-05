@@ -28,7 +28,7 @@ describe('TarefaService', () => {
       }),
     );
     expect(created).toMatchObject({
-      id: 1,
+      id: 3,
       criadoPor: 'Ana',
       concluida: false,
     });
@@ -58,6 +58,32 @@ describe('TarefaService', () => {
 
     await firstValueFrom(service.excluir(created.id));
     expect(await firstValueFrom(service.listar())).toEqual([]);
+  });
+
+  it('should load the initial tasks for their documented operator', async () => {
+    const operator = (await firstValueFrom(operadorService.listar()))[0];
+    await firstValueFrom(operadorService.selecionar(operator.id));
+
+    expect(await firstValueFrom(service.listar())).toEqual([
+      {
+        id: 1,
+        titulo: 'Verificar o filtro do aquário',
+        descricao: 'Conferir o funcionamento e o fluxo de água.',
+        dataPrevista: '2026-12-07',
+        criadoPor: 'Débora',
+        responsavel: 'Débora',
+        concluida: false,
+      },
+      {
+        id: 2,
+        titulo: "Conferir o nível das caixas-d'água",
+        descricao: 'Verificar o nível da água e as condições das caixas.',
+        dataPrevista: '2026-12-10',
+        criadoPor: 'Débora',
+        responsavel: 'Débora',
+        concluida: false,
+      },
+    ]);
   });
 
   it('should expose only owned or assigned tasks and update the list when operators change', async () => {
