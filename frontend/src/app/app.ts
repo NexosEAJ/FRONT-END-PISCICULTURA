@@ -1,14 +1,17 @@
-import { Component, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { OperadorService } from './services/operador.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [AsyncPipe, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  readonly operatorName = 'Débora';
+  readonly activeOperator$ = inject(OperadorService).operadorAtivo$;
+  readonly legacyToolbarOperatorName = 'Débora';
   readonly currentWeek = this.getCurrentWeekLabel(new Date());
   readonly navigationItems = [
     {

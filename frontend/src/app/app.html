@@ -18,10 +18,17 @@
         <strong>{{ currentWeek }}</strong>
       </div>
 
-      <div class="operator-summary" aria-label="Operadora ativa: {{ operatorName }}">
-        <span class="operator-avatar" aria-hidden="true">D</span>
+      @let operator = activeOperator$ | async;
+      @let operatorName = operator?.nome ?? legacyToolbarOperatorName;
+      <div
+        class="operator-summary"
+        [attr.aria-label]="operator ? 'Operador ativo: ' + operator.nome : 'Operador exibido: ' + operatorName + '; nenhum operador selecionado'"
+      >
+        <span class="operator-avatar" aria-hidden="true">
+          {{ operatorName.charAt(0) }}
+        </span>
         <span class="operator-copy">
-          <span class="summary-label">Operadora ativa</span>
+          <span class="summary-label">Operador ativo</span>
           <strong>{{ operatorName }}</strong>
         </span>
       </div>

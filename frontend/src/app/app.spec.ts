@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { App } from './app';
+import { OperadorService } from './services/operador.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -17,7 +19,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should show the existing toolbar name without registering an operator', async () => {
+    const operatorService = TestBed.inject(OperadorService);
+    expect(await firstValueFrom(operatorService.listar())).toEqual([]);
+    expect(await firstValueFrom(operatorService.consultarSelecionado())).toBeNull();
+
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -25,6 +31,22 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Início');
     expect(compiled.querySelector('.operator-summary')?.textContent).toContain('Débora');
     expect(compiled.querySelector('.week-summary strong')?.textContent).toContain('Semana');
+  });
+
+  it('should display the selected operator in the toolbar', async () => {
+    const operatorService = TestBed.inject(OperadorService);
+    const operator = await firstValueFrom(
+      operatorService.cadastrar({ nome: 'Ana' }),
+    );
+    await firstValueFrom(operatorService.selecionar(operator.id));
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.operator-summary')?.textContent,
+    ).toContain('Ana');
   });
 
   it('should update the selected bottom navigation item', () => {
