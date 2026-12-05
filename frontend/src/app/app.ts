@@ -1,39 +1,58 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, RouterOutlet],
-  template: `
-    <main>
-      <h1>Sistema de Piscicultura</h1>
-
-      <button type="button" mat-flat-button (click)="carregarTanques()">
-        Carregar tanques
-      </button>
-
-      <p role="status">{{ mensagem() }}</p>
-
-      <router-outlet />
-    </main>
-  `,
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class App {
-  private readonly http = inject(HttpClient);
-  readonly mensagem = signal('');
+  readonly operatorName = 'Débora';
+  readonly currentWeek = this.getCurrentWeekLabel(new Date());
+  readonly navigationItems = [
+    {
+      id: 'home',
+      label: 'Início',
+      description: 'Visão geral da operação do laboratório.',
+    },
+    {
+      id: 'checklist',
+      label: 'Checklist',
+      description: 'Acesse o checklist semanal de limpeza e TPA.',
+    },
+    {
+      id: 'tasks',
+      label: 'Tarefas',
+      description: 'Acesse as tarefas e pendências do dia.',
+    },
+    {
+      id: 'routine',
+      label: 'Rotina',
+      description: 'Acesse o quadro de rotinas semanais.',
+    },
+  ] as const;
+  readonly activeSection = signal<(typeof this.navigationItems)[number]>(
+    this.navigationItems[0],
+  );
 
-  carregarTanques(): void {
-    this.mensagem.set('Carregando…');
+  private getCurrentWeekLabel(today: Date): string {
+    const monday = new Date(today);
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
 
-    this.http.get<{ id: number; nome: string }[]>('tanques.json').subscribe({
-      next: (tanques) => {
-        this.mensagem.set(tanques.map((tanque) => tanque.nome).join(', '));
-      },
-      error: () => {
-        this.mensagem.set('Não foi possível carregar os tanques.');
-      },
-    });
+    const friday = new Date(monday);
+    friday.setDate(monday.getDate() + 4);
+
+    const startDay = new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+    }).format(monday);
+    const endDate = new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(friday);
+
+    return `Semana ${startDay} – ${endDate}`;
   }
 }
